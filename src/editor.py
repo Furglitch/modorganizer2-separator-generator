@@ -1,0 +1,295 @@
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QColor, QIcon, QPixmap
+from PyQt6.QtWidgets import (
+    QButtonGroup,
+    QColorDialog,
+    QComboBox,
+    QDialog,
+    QFormLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QLineEdit,
+    QMenu,
+    QMenuBar,
+    QMessageBox,
+    QPushButton,
+    QRadioButton,
+    QTreeWidget,
+    QTreeWidgetItem,
+    QVBoxLayout,
+)
+
+from . import __meta__, var
+from .debug import qDebug
+
+POSITION_ROLE = Qt.ItemDataRole.UserRole
+
+
+def swatch(color):
+    pixmap = QPixmap(16, 16)
+    pixmap.fill(QColor(color))
+    return QIcon(pixmap)
+
+
+class separatorEditor(QDialog):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Separator Generator")
+        self.setMinimumWidth(600)
+        self.setMinimumHeight(450)
+
+        layout = QVBoxLayout()
+
+        # Menu bar
+        menu_bar = QMenuBar()
+        file_menu = QMenu("&File", menu_bar)
+        file_menu.addAction("&New", self.newList)
+        file_menu.addSeparator()
+        file_menu.addAction("&Close", self.close)
+        menu_bar.addMenu(file_menu)
+        view_menu = QMenu("&View", menu_bar)
+        view_menu.addAction("&Expand All", lambda: self.tree.expandAll())
+        view_menu.addAction("&Collapse All", lambda: self.tree.collapseAll())
+        menu_bar.addMenu(view_menu)
+        layout.setMenuBar(menu_bar)
+
+        # Separator tree
+        self.tree = QTreeWidget()
+        self.tree.setHeaderHidden(True)
+        self.tree.currentItemChanged.connect(self.on_selection_changed)
+        layout.addWidget(self.tree)
+
+        optionsBox = QHBoxLayout()
+
+        # New separator
+        new_group = QGroupBox("New Separator")
+        new_form = QFormLayout()
+
+        self.category_radio = QRadioButton("Category")
+        self.category_radio.setChecked(True)
+        new_form.addRow(self.category_radio)
+
+        self.subcategory_radio = QRadioButton("Subcategory of")
+        self.subcategory_radio.toggled.connect(self.on_type_changed)
+        self.parent_dropdown = QComboBox()
+        new_form.addRow(self.subcategory_radio, self.parent_dropdown)
+
+        type_group = QButtonGroup(new_group)
+        type_group.addButton(self.category_radio)
+        type_group.addButton(self.subcategory_radio)
+
+        self.name_input = QLineEdit()
+        self.name_input.setPlaceholderText("Separator name")
+        self.name_input.returnPressed.connect(self.addSeparator)
+        new_form.addRow("Name:", self.name_input)
+
+        new_group.setLayout(new_form)
+        optionsBox.addWidget(new_group)
+
+        # Category gradient
+        gradient_group = QGroupBox("Category Gradient")
+        gradient_form = QFormLayout()
+
+        self.start_btn = QPushButton()
+        self.start_btn.clicked.connect(lambda: self.pickColor("start"))
+        gradient_form.addRow("Start:", self.start_btn)
+
+        self.end_btn = QPushButton()
+        self.end_btn.clicked.connect(lambda: self.pickColor("end"))
+        gradient_form.addRow("End:", self.end_btn)
+
+        gradient_group.setLayout(gradient_form)
+        optionsBox.addWidget(gradient_group)
+
+        layout.addLayout(optionsBox)
+
+        # Buttons
+        buttonBox = QHBoxLayout()
+
+        self.up_btn = QPushButton("Move Up")
+        self.up_btn.clicked.connect(lambda: self.moveSeparator(-1))
+        buttonBox.addWidget(self.up_btn)
+
+        self.down_btn = QPushButton("Move Down")
+        self.down_btn.clicked.connect(lambda: self.moveSeparator(1))
+        buttonBox.addWidget(self.down_btn)
+
+        self.remove_btn = QPushButton("Remove")
+        self.remove_btn.clicked.connect(self.removeSeparator)
+        buttonBox.addWidget(self.remove_btn)
+
+        buttonBox.addStretch()
+
+        self.add_btn = QPushButton("Add")
+        self.add_btn.clicked.connect(self.addSeparator)
+        buttonBox.addWidget(self.add_btn)
+
+        self.generate_btn = QPushButton("Generate Separators")
+        self.generate_btn.clicked.connect(self.generate)
+        buttonBox.addWidget(self.generate_btn)
+
+        # Stop Enter in the name field from also clicking a button
+        for btn in (
+            self.start_btn,
+            self.end_btn,
+            self.up_btn,
+            self.down_btn,
+            self.remove_btn,
+            self.add_btn,
+            self.generate_btn,
+        ):
+            btn.setAutoDefault(False)
+
+        layout.addLayout(buttonBox)
+
+        self.setLayout(layout)
+        self.refreshTree()
+
+    def refreshTree(self, select=None):
+        """Rebuild the tree and controls from var, keeping expanded categories open"""
+        expanded = set()
+        for i in range(self.tree.topLevelItemCount()):
+            item = self.tree.topLevelItem(i)
+            if item.isExpanded():
+                expanded.add(item.text(0))
+        if select is not None:
+            expanded.add(var.categories[select[0]]["name"])
+
+        # Tree
+        self.tree.clear()
+        selected_item = None
+        for cat_index, (category, color) in enumerate(
+            zip(var.categories, var.getGradient())
+        ):
+            cat_item = QTreeWidgetItem([category["name"]])
+            cat_item.setData(0, POSITION_ROLE, (cat_index, None))
+            cat_item.setIcon(0, swatch(color))
+            for sub_index, sub in enumerate(category["sub"]):
+                sub_item = QTreeWidgetItem(cat_item, [sub])
+                sub_item.setData(0, POSITION_ROLE, (cat_index, sub_index))
+                if select == (cat_index, sub_index):
+                    selected_item = sub_item
+            self.tree.addTopLevelItem(cat_item)
+            cat_item.setExpanded(category["name"] in expanded)
+            if select == (cat_index, None):
+                selected_item = cat_item
+        self.tree.setCurrentItem(selected_item)
+
+        # Parent dropdown, keeping the current choice if it still exists
+        chosen = self.parent_dropdown.currentText()
+        self.parent_dropdown.clear()
+        for cat_index, category in enumerate(var.categories):
+            self.parent_dropdown.addItem(category["name"], cat_index)
+        self.parent_dropdown.setCurrentText(chosen)
+
+        # Disable subcategories if there are no categories
+        if not var.categories:
+            self.category_radio.setChecked(True)
+        self.subcategory_radio.setEnabled(len(var.categories) > 0)
+        self.on_type_changed()
+
+        # Gradient buttons
+        self.start_btn.setIcon(swatch(var.startColor))
+        self.start_btn.setText(var.startColor)
+        self.end_btn.setIcon(swatch(var.endColor))
+        self.end_btn.setText(var.endColor)
+
+        self.generate_btn.setEnabled(len(var.categories) > 0)
+        self.on_selection_changed()
+
+    def on_selection_changed(self, *args):
+        position = self.getSelected()
+        has_selection = position is not None
+        self.up_btn.setEnabled(has_selection)
+        self.down_btn.setEnabled(has_selection)
+        self.remove_btn.setEnabled(has_selection)
+
+        # Point the parent dropdown at the selected separator's category
+        if has_selection:
+            self.parent_dropdown.setCurrentIndex(position[0])
+
+    def on_type_changed(self, *args):
+        self.parent_dropdown.setEnabled(self.subcategory_radio.isChecked())
+
+    def getSelected(self):
+        item = self.tree.currentItem()
+        if item is None:
+            return None
+        return item.data(0, POSITION_ROLE)
+
+    def addSeparator(self):
+        try:
+            if self.category_radio.isChecked():
+                position = var.addCategory(self.name_input.text())
+            else:
+                position = var.addSubcategory(
+                    self.parent_dropdown.currentData(), self.name_input.text()
+                )
+        except ValueError as e:
+            QMessageBox.warning(self, "Warning", str(e))
+            return
+        self.name_input.clear()
+        self.refreshTree(position)
+
+    def removeSeparator(self):
+        position = self.getSelected()
+        if position is None:
+            return
+
+        cat_index, sub_index = position
+        category = var.categories[cat_index]
+        if sub_index is None and category["sub"]:
+            answer = QMessageBox.question(
+                self,
+                "Confirm",
+                f'Remove "{category["name"]}" and its {len(category["sub"])} subcategories?',
+            )
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+
+        var.removeSeparator(position)
+        self.refreshTree()
+
+    def moveSeparator(self, offset):
+        position = self.getSelected()
+        if position is None:
+            return
+        self.refreshTree(var.moveSeparator(position, offset))
+
+    def pickColor(self, which):
+        current = var.startColor if which == "start" else var.endColor
+        color = QColorDialog.getColor(QColor(current), self)
+        if not color.isValid():
+            return
+
+        if which == "start":
+            var.startColor = color.name()
+        else:
+            var.endColor = color.name()
+        qDebug(f"[SepGen] Gradient {which} color set: {color.name()}")
+        self.refreshTree(self.getSelected())
+
+    def newList(self):
+        if var.categories:
+            answer = QMessageBox.question(
+                self, "Confirm", "Clear all separators and reset the gradient?"
+            )
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+        var.resetSeparators()
+        self.refreshTree()
+
+    def generate(self):
+        plugin_instance = getattr(__meta__, "_plugin", None)
+        if not plugin_instance or not hasattr(plugin_instance, "_organizer"):
+            QMessageBox.critical(self, "Error", "Failed to access Mod Organizer")
+            qDebug("[SepGen] Failed to get plugin instance")
+            return
+
+        # Placeholder until generation is implemented
+        count = sum(1 + len(category["sub"]) for category in var.categories)
+        QMessageBox.information(
+            self,
+            "Generate Separators",
+            f"Would create {count} separators in {plugin_instance._organizer.modsPath()}",
+        )

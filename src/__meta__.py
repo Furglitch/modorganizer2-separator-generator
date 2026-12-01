@@ -1,6 +1,8 @@
 import mobase  # type: ignore
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QMessageBox
+from PyQt6.QtWidgets import QMainWindow
+
+from .editor import separatorEditor
 
 PLUGIN_VERSION = mobase.VersionInfo(2, 0, 0, mobase.ReleaseType.PRE_ALPHA)
 
@@ -20,6 +22,9 @@ class SeparatorGeneratorTool(mobase.IPluginTool):
             sys.modules[__name__]._plugin = self
         except Exception:
             pass
+        self._organizer.onUserInterfaceInitialized(
+            self.onUserInterfaceInitializedCallback
+        )
         return True
 
     def name(self) -> str:
@@ -50,11 +55,12 @@ class SeparatorGeneratorTool(mobase.IPluginTool):
         self._parent = widget
 
     def display(self) -> None:
-        QMessageBox.information(
-            getattr(self, "_parent", None),
-            self.displayName(),
-            f"Loaded. Mods path: {self._organizer.modsPath()}",
-        )
+        if not hasattr(self, "_editor") or self._editor is None:
+            self._editor = separatorEditor(getattr(self, "_parent", None))
+        self._editor.exec()
 
     def settings(self):
         return [mobase.PluginSetting("enabled", "Enable", True)]
+
+    def onUserInterfaceInitializedCallback(self, main_window: "QMainWindow"):
+        self._editor = separatorEditor(main_window)
