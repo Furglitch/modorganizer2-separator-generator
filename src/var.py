@@ -3,10 +3,38 @@ from .debug import qDebug
 DEFAULT_START = "#000000"
 DEFAULT_END = "#ffffff"
 
-# Each category is {"name": str, "sub": [str, ...]}, in display order
+# Characters Windows doesn't allow in folder names
+INVALID_CHARS = '<>:"/\\|?*'
+
+# Text placed around category names
+HEADERS = {
+    "None": ("", ""),
+    "Simple": (
+        "---------- ",
+        " -------------------------------------------------------------------------------------",
+    ),
+    "Bracket": (
+        "-------- [ ",
+        " ] -----------------------------------------------------------------------------------",
+    ),
+    "Framed": (
+        "+------+ [ ",
+        " ] +---------------------------------------------------------------------------------+",
+    ),
+    "DoubleLine": (
+        "======== [ ",
+        " ] ===================================================================================",
+    ),
+    "Waved": (
+        "~~~~~~~~ [ ",
+        " ] ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    ),
+}
+
 categories = []
 startColor = DEFAULT_START
 endColor = DEFAULT_END
+header = "Bracket"
 
 
 def resetSeparators():
@@ -21,6 +49,11 @@ def cleanName(name):
     name = name.strip()
     if not name:
         raise ValueError("Name can't be empty.")
+    invalid = [char for char in INVALID_CHARS if char in name]
+    if invalid:
+        raise ValueError(f"Name can't contain: {' '.join(invalid)}")
+    if name.endswith("."):
+        raise ValueError("Name can't end with a period.")
     return name
 
 
@@ -106,3 +139,16 @@ def getGradient():
             rgbHex(tuple(round(s + (e - s) * t) for s, e in zip(start, end)))
         )
     return gradient
+
+
+def getSeparators():
+    """Mod folder names in list order, each with its color (None for subcategories)"""
+    start, end = HEADERS[header]
+    separators = []
+    sub_number = 0
+    for category, color in zip(categories, getGradient()):
+        separators.append((f"{start}{category['name']}{end}_separator", color))
+        for sub in category["sub"]:
+            sub_number += 1
+            separators.append((f"{sub_number}. {sub}_separator", None))
+    return separators

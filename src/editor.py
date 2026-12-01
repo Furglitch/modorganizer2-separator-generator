@@ -19,7 +19,7 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
 )
 
-from . import __meta__, var
+from . import __meta__, generate, var
 from .debug import qDebug
 
 POSITION_ROLE = Qt.ItemDataRole.UserRole
@@ -286,10 +286,42 @@ class separatorEditor(QDialog):
             qDebug("[SepGen] Failed to get plugin instance")
             return
 
-        # Placeholder until generation is implemented
-        count = sum(1 + len(category["sub"]) for category in var.categories)
-        QMessageBox.information(
+        organizer = plugin_instance._organizer
+        count = len(var.getSeparators())
+        answer = QMessageBox.question(
             self,
             "Generate Separators",
-            f"Would create {count} separators in {plugin_instance._organizer.modsPath()}",
+            f'Add {count} separators to the bottom of profile "{organizer.profile().name()}"?\n\n'
+            "Separators that already exist will be skipped.",
         )
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+
+        created, skipped, failed = generate.createSeparators(organizer)
+        qDebug(
+            f"[SepGen] Created {len(created)}, skipped {len(skipped)}, failed {len(failed)}"
+        )
+        if not created:
+            self.showResult(created, skipped, failed)
+            return
+
+        # MO2 only sees the new folders after a refresh, which finishes asynchronously
+        organizer.onNextRefresh(
+            lambda: self.on_refreshed(organizer, created, skipped, failed), False
+        )
+        organizer.refresh()
+
+    def on_refreshed(self, organizer, created, skipped, failed):
+        missing = generate.orderSeparators(organizer, created)
+        created = [name for name in created if name not in missing]
+        self.showResult(created, skipped, failed + missing)
+
+    def showResult(self, created, skipped, failed):
+        message = f"Created {len(created)} separators."
+        if skipped:
+            message += f"\nSkipped {len(skipped)} that already exist."
+        if failed:
+            message += f"\n\nFailed to create {len(failed)}:\n" + "\n".join(failed)
+            QMessageBox.warning(self, "Generate Separators", message)
+        else:
+            QMessageBox.information(self, "Generate Separators", message)
