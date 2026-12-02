@@ -1,0 +1,222 @@
+{
+    "version": 2,
+    "gradient": {
+        "startColor": "#80bfff",
+        "endColor": "#8080ff"
+    },
+    "categories": [
+        {
+            "name": "Official Content",
+            "sub": [
+                "DLC",
+                "DLC Tweaks"
+            ]
+        },
+        {
+            "name": "Utilities",
+            "sub": [
+                "Modders' Resources",
+                "Engine Tweaks",
+                "Core Frameworks",
+                "Cyber Engine Tweaks (CET) Plugins",
+                "Bug Fixes",
+                "Quality of Life",
+                "Scripts & Tools"
+            ]
+        },
+        {
+            "name": "Textures & Meshes",
+            "sub": [
+                "Mesh Fixes",
+                "Texture Fixes",
+                "Mesh Overhauls",
+                "Texture Overhauls",
+                "Landscapes",
+                "Vegetation (Trees, Grass, Foliage)",
+                "Creatures",
+                "Architecture",
+                "Furniture",
+                "Clutter",
+                "Equipment (Weapons, Armor, Clothing)",
+                "Consumables (Food, Ingredients, Chems)",
+                "Misc. Textures"
+            ]
+        },
+        {
+            "name": "Visual Effects",
+            "sub": [
+                "ENB & Reshade",
+                "Particles",
+                "Gore",
+                "Fire, Ash, & Smoke",
+                "Water, Ice, & Snow",
+                "Item Effects",
+                "Lighting",
+                "Weather",
+                "Sky",
+                "Misc. Effects"
+            ]
+        },
+        {
+            "name": "User Interface",
+            "sub": [
+                "Main Menu",
+                "Loading Screen",
+                "Settings Menu",
+                "HUD",
+                "Inventory",
+                "Inventory - Sorting",
+                "Cyberware",
+                "Crafting",
+                "Dialogue",
+                "Fonts",
+                "Maps",
+                "Camera",
+                "Controls & Keybinds",
+                "Console"
+            ]
+        },
+        {
+            "name": "Audio",
+            "sub": [
+                "Voice",
+                "Music",
+                "Music - Radio",
+                "Ambience",
+                "Weapons & Combat",
+                "Footsteps",
+                "Misc. Audio"
+            ]
+        },
+        {
+            "name": "Equipment",
+            "sub": [
+                "Armor & Clothing Edits",
+                "New Armor & Clothing",
+                "Weapon Edits",
+                "New Weapons",
+                "Accessory Edits",
+                "New Accessories"
+            ]
+        },
+        {
+            "name": "Locations",
+            "sub": [
+                "Multi-Location Overhauls",
+                "Night City Center",
+                "Watson",
+                "Santa Domingo",
+                "Heywood",
+                "Pacifica",
+                "Westbrook",
+                "Bad Lands",
+                "Dogtown (Phantom Liberty)",
+                "Player Homes",
+                "Misc. Exteriors",
+                "Misc. Interiors"
+            ]
+        },
+        {
+            "name": "Appearance",
+            "sub": [
+                "Body, Physics, Skeleton",
+                "Races",
+                "Head",
+                "Skin",
+                "Eyes",
+                "Hair",
+                "Makeup & Tattoos",
+                "BodySlide Presets",
+                "LooksMenu Presets",
+                "NPC Appearance Overhauls",
+                "Children"
+            ]
+        },
+        {
+            "name": "Quests",
+            "sub": [
+                "Quest System",
+                "Vanilla Quest Edits & Expansions",
+                "New Quests - DLC Sized",
+                "New Quests"
+            ]
+        },
+        {
+            "name": "NPCs",
+            "sub": [
+                "NPC Behavior",
+                "Follower Behavior",
+                "New NPCs",
+                "NPC Edits",
+                "New Followers",
+                "Follower Edits",
+                "New Factions",
+                "Faction Edits",
+                "New Creatures",
+                "Creature Edits",
+                "NPC Romancing"
+            ]
+        },
+        {
+            "name": "Gameplay",
+            "sub": [
+                "Combat",
+                "Movement",
+                "Stealth",
+                "Economy",
+                "Item Effects",
+                "Leveled List & Item Distribution",
+                "Leveling, Perks, and Skills",
+                "Balancing",
+                "Cyberware & Quickhacking",
+                "The Net",
+                "Vehicles",
+                "Cheats & Exploits",
+                "Misc. Gameplay"
+            ]
+        },
+        {
+            "name": "Crafting",
+            "sub": [
+                "Crafting System",
+                "Crafting Stations",
+                "New Items",
+                "Item Edits",
+                "Crafting Recipes",
+                "Crafting Components"
+            ]
+        },
+        {
+            "name": "Animation",
+            "sub": [
+                "Animation Engine",
+                "Animation Fixes",
+                "Physics",
+                "Combat",
+                "Movement",
+                "World Interactions",
+                "Item Usage",
+                "Idles",
+                "Poses",
+                "Misc. Animations"
+            ]
+        },
+        {
+            "name": "Late Loaders",
+            "sub": [
+                "LOD Mods",
+                "Late Textures",
+                "Patches",
+                "Translations",
+                "Outfit Body Shape Conversions",
+                "Tool Outputs",
+                "Game Settings",
+                "Misc. Late Loader"
+            ]
+        },
+        {
+            "name": "Unsorted",
+            "sub": []
+        }
+    ]
+}

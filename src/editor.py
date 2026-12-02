@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor, QIcon, QPixmap
 from PyQt6.QtWidgets import (
@@ -5,6 +7,7 @@ from PyQt6.QtWidgets import (
     QColorDialog,
     QComboBox,
     QDialog,
+    QFileDialog,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
@@ -44,6 +47,8 @@ class separatorEditor(QDialog):
         menu_bar = QMenuBar()
         file_menu = QMenu("&File", menu_bar)
         file_menu.addAction("&New", self.newList)
+        file_menu.addAction("&Open...", self.openList)
+        file_menu.addAction("&Save...", self.saveList)
         file_menu.addSeparator()
         file_menu.addAction("&Close", self.close)
         menu_bar.addMenu(file_menu)
@@ -51,7 +56,16 @@ class separatorEditor(QDialog):
         view_menu.addAction("&Expand All", lambda: self.tree.expandAll())
         view_menu.addAction("&Collapse All", lambda: self.tree.collapseAll())
         menu_bar.addMenu(view_menu)
+        examples_menu = QMenu("&Examples", menu_bar)
+        for example_name, example_path in var.listExamples():
+            examples_menu.addAction(
+                example_name, lambda path=example_path: self.openList(path)
+            )
+        examples_menu.setEnabled(not examples_menu.isEmpty())
+        menu_bar.addMenu(examples_menu)
         layout.setMenuBar(menu_bar)
+
+        self.last_dir = ""
 
         # Separator tree
         self.tree = QTreeWidget()
@@ -262,22 +276,74 @@ class separatorEditor(QDialog):
         if not color.isValid():
             return
 
-        if which == "start":
-            var.startColor = color.name()
-        else:
-            var.endColor = color.name()
-        qDebug(f"[SepGen] Gradient {which} color set: {color.name()}")
+        var.setColor(which, color.name())
         self.refreshTree(self.getSelected())
 
+    def confirmDiscard(self):
+        """Ask before throwing away unsaved changes. Returns True if it's okay to continue."""
+        if var.saved or not var.categories:
+            return True
+        answer = QMessageBox.question(
+            self,
+            "Unsaved Changes",
+            "You've changed your separator list but haven't saved it.\n\nDiscard your changes?",
+        )
+        return answer == QMessageBox.StandardButton.Yes
+
     def newList(self):
-        if var.categories:
-            answer = QMessageBox.question(
-                self, "Confirm", "Clear all separators and reset the gradient?"
-            )
-            if answer != QMessageBox.StandardButton.Yes:
-                return
+        if not self.confirmDiscard():
+            return
         var.resetSeparators()
         self.refreshTree()
+
+    def openList(self, path=None):
+        if not self.confirmDiscard():
+            return
+        if path is None:
+            path, _ = QFileDialog.getOpenFileName(
+                self, "Open Separator List", self.getStartDir(), "JSON (*.json)"
+            )
+            if not path:
+                return
+            self.last_dir = str(Path(path).parent)
+
+        try:
+            var.loadSeparators(path)
+        except (OSError, ValueError) as e:
+            QMessageBox.critical(
+                self, "Error", f"Couldn't open {Path(path).name}:\n\n{e}"
+            )
+            qDebug(f"[SepGen] Failed to open {path}: {e}")
+            return
+        self.tree.clear()  # Loaded lists start collapsed
+        self.refreshTree()
+
+    def saveList(self):
+        path, _ = QFileDialog.getSaveFileName(
+            self, "Save Separator List", self.getStartDir(), "JSON (*.json)"
+        )
+        if not path:
+            return
+        if not path.lower().endswith(".json"):
+            path += ".json"
+        self.last_dir = str(Path(path).parent)
+
+        try:
+            var.saveSeparators(path)
+        except OSError as e:
+            QMessageBox.critical(
+                self, "Error", f"Couldn't save {Path(path).name}:\n\n{e}"
+            )
+            qDebug(f"[SepGen] Failed to save {path}: {e}")
+
+    def getStartDir(self):
+        """Last folder used, falling back to the MO2 instance folder"""
+        if self.last_dir:
+            return self.last_dir
+        plugin_instance = getattr(__meta__, "_plugin", None)
+        if plugin_instance and plugin_instance._organizer:
+            return plugin_instance._organizer.basePath()
+        return ""
 
     def generate(self):
         plugin_instance = getattr(__meta__, "_plugin", None)

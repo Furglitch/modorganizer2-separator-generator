@@ -1,0 +1,226 @@
+{
+    "version": 2,
+    "gradient": {
+        "startColor": "#2b3c43",
+        "endColor": "#839dae"
+    },
+    "categories": [
+        {
+            "name": "Official Content",
+            "sub": [
+                "DLC",
+                "Creation Club",
+                "DLC & CC Tweaks"
+            ]
+        },
+        {
+            "name": "Utilities",
+            "sub": [
+                "Modders' Resources",
+                "Engine Tweaks",
+                "Core Frameworks",
+                "Script Extender Plugins",
+                "Bug Fixes",
+                "Quality of Life",
+                "Scripts & Tools"
+            ]
+        },
+        {
+            "name": "Textures & Meshes",
+            "sub": [
+                "Mesh Fixes",
+                "Texture Fixes",
+                "Mesh Overhauls",
+                "Texture Overhauls",
+                "Landscapes",
+                "Vegetation (Trees, Grass, Foliage)",
+                "Creatures",
+                "Architecture",
+                "Furniture",
+                "Clutter",
+                "Equipment (Weapons, Armor, Clothing)",
+                "Consumables (Food, Ingredients, Chems)",
+                "Misc. Textures"
+            ]
+        },
+        {
+            "name": "Visual Effects",
+            "sub": [
+                "ENB & Reshade",
+                "Particles",
+                "Gore",
+                "Fire, Ash, & Smoke",
+                "Water, Ice, & Snow",
+                "Item Effects",
+                "Lighting",
+                "Weather",
+                "Sky",
+                "Misc. Effects"
+            ]
+        },
+        {
+            "name": "User Interface",
+            "sub": [
+                "Main Menu",
+                "Loading Screen",
+                "Settings Menu",
+                "HUD",
+                "Inventory",
+                "Inventory - Sorting",
+                "Crafting",
+                "Dialogue",
+                "Fonts",
+                "Maps",
+                "Camera",
+                "Controls & Keybinds",
+                "Console"
+            ]
+        },
+        {
+            "name": "Audio",
+            "sub": [
+                "Voice",
+                "Music",
+                "Ambience",
+                "Weapons & Combat",
+                "Footsteps",
+                "Misc. Audio"
+            ]
+        },
+        {
+            "name": "Equipment",
+            "sub": [
+                "Armor & Clothing Edits",
+                "New Armor & Clothing",
+                "Weapon Edits",
+                "New Weapons",
+                "Accessory Edits",
+                "New Accessories"
+            ]
+        },
+        {
+            "name": "Locations",
+            "sub": [
+                "Multi-Location Overhauls",
+                "Whiterun",
+                "Haafingar Hold (Solitude)",
+                "Eastmarch Hold (Windhelm)",
+                "The Rift (Riften)",
+                "The Reach (Markarth)",
+                "Winterhold",
+                "Falkreath",
+                "The Pale (Dawnstar)",
+                "Hjaalmarch (Morthal)",
+                "DLC Locations - Dragonborn (Solstheim)",
+                "DLC Locations - Dawnguard",
+                "Player Homes",
+                "Misc. Exteriors",
+                "Misc. Interiors"
+            ]
+        },
+        {
+            "name": "Appearance",
+            "sub": [
+                "Body, Physics, Skeleton",
+                "Races",
+                "Head",
+                "Skin",
+                "Eyes",
+                "Hair",
+                "Makeup & Tattoos",
+                "BodySlide Presets",
+                "RaceMenu Presets",
+                "NPC Appearance Overhauls",
+                "Children"
+            ]
+        },
+        {
+            "name": "Quests",
+            "sub": [
+                "Quest System",
+                "Vanilla Quest Edits & Expansions",
+                "New Quests - DLC Sized",
+                "New Quests"
+            ]
+        },
+        {
+            "name": "NPCs",
+            "sub": [
+                "NPC Behavior",
+                "Follower Behavior",
+                "New NPCs",
+                "NPC Edits",
+                "New Followers",
+                "Follower Edits",
+                "New Factions",
+                "Faction Edits",
+                "New Creatures",
+                "Creature Edits",
+                "DLC - Hearthfire"
+            ]
+        },
+        {
+            "name": "Gameplay",
+            "sub": [
+                "Combat",
+                "Movement",
+                "Stealth",
+                "Magic",
+                "Shouts",
+                "Economy",
+                "Item Effects",
+                "Leveled List & Item Distribution",
+                "Leveling, Perks, and Skills",
+                "Balancing",
+                "Survival Mechanics",
+                "Cheats & Exploits",
+                "Misc. Gameplay"
+            ]
+        },
+        {
+            "name": "Crafting",
+            "sub": [
+                "Crafting System",
+                "Crafting Stations",
+                "New Items",
+                "Item Edits",
+                "Crafting Recipes",
+                "Crafting Components",
+                "Cooking Recipes",
+                "Cooking Ingredients"
+            ]
+        },
+        {
+            "name": "Animation",
+            "sub": [
+                "Animation Engine",
+                "Animation Fixes",
+                "Physics",
+                "Combat",
+                "Movement",
+                "World Interactions",
+                "Item Usage",
+                "Idles",
+                "Poses",
+                "Misc. Animations"
+            ]
+        },
+        {
+            "name": "Late Loaders",
+            "sub": [
+                "LOD Mods",
+                "Late Textures",
+                "Patches",
+                "Translations",
+                "BodySlide Conversions",
+                "Tool Outputs",
+                "Game Settings",
+                "Misc. Late Loader"
+            ]
+        },
+        {
+            "name": "Unsorted",
+            "sub": []
+        }
+    ]
+}

@@ -1,7 +1,13 @@
+import json
+import re
+from pathlib import Path
+
 from .debug import qDebug
 
 DEFAULT_START = "#000000"
 DEFAULT_END = "#ffffff"
+EXAMPLES_PATH = Path(__file__).parent / "examples"
+FILE_VERSION = 2
 
 # Characters Windows doesn't allow in folder names
 INVALID_CHARS = '<>:"/\\|?*'
@@ -35,17 +41,21 @@ categories = []
 startColor = DEFAULT_START
 endColor = DEFAULT_END
 header = "Bracket"
+saved = True
 
 
 def resetSeparators():
-    global startColor, endColor
+    global startColor, endColor, saved
     categories.clear()
     startColor = DEFAULT_START
     endColor = DEFAULT_END
+    saved = True
     qDebug("[SepGen] Separator list cleared")
 
 
 def cleanName(name):
+    if not isinstance(name, str):
+        raise ValueError("Name is missing or isn't text.")
     name = name.strip()
     if not name:
         raise ValueError("Name can't be empty.")
@@ -66,25 +76,30 @@ def findCategory(name):
 
 # Positions are (category index, subcategory index), with None for a category itself
 def addCategory(name):
+    global saved
     name = cleanName(name)
     if findCategory(name) is not None:
         raise ValueError(f'Category "{name}" already exists.')
     categories.append({"name": name, "sub": []})
+    saved = False
     qDebug(f"[SepGen] Category added: {name}")
     return (len(categories) - 1, None)
 
 
 def addSubcategory(cat_index, name):
+    global saved
     name = cleanName(name)
     category = categories[cat_index]
     if name in category["sub"]:
         raise ValueError(f'"{name}" already exists under "{category["name"]}".')
     category["sub"].append(name)
+    saved = False
     qDebug(f"[SepGen] Subcategory added: {name} in {category['name']}")
     return (cat_index, len(category["sub"]) - 1)
 
 
 def removeSeparator(position):
+    global saved
     cat_index, sub_index = position
     if sub_index is None:
         removed = categories.pop(cat_index)
@@ -92,10 +107,12 @@ def removeSeparator(position):
     else:
         removed = categories[cat_index]["sub"].pop(sub_index)
         qDebug(f"[SepGen] Subcategory removed: {removed}")
+    saved = False
 
 
 def moveSeparator(position, offset):
     """Move within the same level. Returns the new position (unchanged at an edge)."""
+    global saved
     cat_index, sub_index = position
     if sub_index is None:
         items, index = categories, cat_index
@@ -106,6 +123,7 @@ def moveSeparator(position, offset):
     if target < 0 or target >= len(items):
         return position
     items.insert(target, items.pop(index))
+    saved = False
 
     if sub_index is None:
         return (target, None)
@@ -152,3 +170,112 @@ def getSeparators():
             sub_number += 1
             separators.append((f"{sub_number}. {sub}_separator", None))
     return separators
+
+
+def setColor(which, color):
+    global startColor, endColor, saved
+    if which == "start":
+        startColor = color
+    else:
+        endColor = color
+    saved = False
+    qDebug(f"[SepGen] Gradient {which} color set: {color}")
+
+
+def saveSeparators(path):
+    global saved
+    data = {
+        "version": FILE_VERSION,
+        "gradient": {"startColor": startColor, "endColor": endColor},
+        "categories": [
+            {"name": category["name"], "sub": list(category["sub"])}
+            for category in categories
+        ],
+    }
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=4, ensure_ascii=False)
+    saved = True
+    qDebug(f"[SepGen] Saved to {path}")
+
+
+def readCategories(data):
+    """(name, [sub, ...]) pairs from either file version, unvalidated"""
+    version = data.get("version", 1)  # Original MO2SG files have no version
+
+    if version == 1:  # Original MO2SG files
+        if not isinstance(data.get("categories"), dict):
+            raise ValueError("Not a separator list (no categories found).")
+        # {"Category": {"id": ..., "sub": {"Subcategory": {"id": ...}}}}
+        return [
+            (name, list(details.get("sub", {})) if isinstance(details, dict) else [])
+            for name, details in data["categories"].items()
+        ]
+
+    if version == 2:
+        if not isinstance(data.get("categories"), list):
+            raise ValueError("Not a separator list (no categories found).")
+        # [{"name": "Category", "sub": ["Subcategory"]}]
+        pairs = []
+        for category in data["categories"]:
+            if not isinstance(category, dict) or not isinstance(
+                category.get("sub", []), list
+            ):
+                raise ValueError(f"Invalid category entry: {category}")
+            pairs.append((category.get("name"), category.get("sub", [])))
+        return pairs
+
+    raise ValueError(
+        f"This file is version {version}, which needs a newer version of the plugin."
+    )
+
+
+def loadSeparators(path):
+    """Replace the current list with a saved one. Nothing changes if the file is invalid."""
+    global startColor, endColor, saved
+    with open(path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    if not isinstance(data, dict):
+        raise ValueError("Not a separator list (no categories found).")
+
+    loaded = []
+    for cat_name, subs in readCategories(data):
+        for name in [cat_name, *subs]:
+            try:
+                cleanName(name)
+            except ValueError as e:
+                raise ValueError(f'Invalid name "{name}": {e}')
+        cat_name = cleanName(cat_name)
+        subs = [cleanName(sub) for sub in subs]
+
+        if any(category["name"] == cat_name for category in loaded):
+            raise ValueError(f'Category "{cat_name}" is listed more than once.')
+        for sub in subs:
+            if subs.count(sub) > 1:
+                raise ValueError(
+                    f'"{sub}" is listed more than once under "{cat_name}".'
+                )
+        loaded.append({"name": cat_name, "sub": subs})
+
+    gradient = data.get("gradient", {})
+    if not isinstance(gradient, dict):
+        gradient = {}
+    start = gradient.get("startColor", DEFAULT_START)
+    end = gradient.get("endColor", DEFAULT_END)
+
+    for color in (start, end):
+        if not isinstance(color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
+            raise ValueError(f"Invalid gradient color: {color}")
+
+    categories[:] = loaded
+    startColor = start.lower()
+    endColor = end.lower()
+    saved = True
+    qDebug(f"[SepGen] Loaded {len(categories)} categories from {path}")
+
+
+def listExamples():
+    """Example names and paths, sorted by name"""
+    if not EXAMPLES_PATH.exists():
+        qDebug("[SepGen] Examples folder does not exist")
+        return []
+    return [(path.stem, path) for path in sorted(EXAMPLES_PATH.glob("*.json"))]
