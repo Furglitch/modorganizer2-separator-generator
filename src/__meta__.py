@@ -5,7 +5,13 @@ from PyQt6.QtWidgets import QMainWindow
 from . import var
 from .editor import separatorEditor
 
-PLUGIN_VERSION = mobase.VersionInfo("2.0.0-rc1")
+VERSION = "2.0.0-rc1"
+PLUGIN_VERSION = mobase.VersionInfo(VERSION)
+
+DOCS_URL = "https://docs.furglitch.com/modorganizer2-separator-generator"
+NEXUS_URL = "https://www.nexusmods.com/site/mods/1131"
+GITHUB_URL = "https://github.com/Furglitch/modorganizer2-separator-generator"
+LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
 
 
 class SeparatorGeneratorTool(mobase.IPluginTool):

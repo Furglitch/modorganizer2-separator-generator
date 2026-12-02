@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QColor, QIcon, QPixmap
+from PyQt6.QtCore import Qt, QUrl
+from PyQt6.QtGui import QColor, QDesktopServices, QIcon, QPixmap
 from PyQt6.QtWidgets import (
     QButtonGroup,
     QColorDialog,
@@ -66,6 +66,13 @@ class separatorEditor(QDialog):
             )
         examples_menu.setEnabled(not examples_menu.isEmpty())
         menu_bar.addMenu(examples_menu)
+        about_menu = QMenu("&About", menu_bar)
+        about_menu.addAction("&Documentation", lambda: self.openLink(__meta__.DOCS_URL))
+        about_menu.addAction("&Nexus Mods", lambda: self.openLink(__meta__.NEXUS_URL))
+        about_menu.addAction("&GitHub", lambda: self.openLink(__meta__.GITHUB_URL))
+        about_menu.addSeparator()
+        about_menu.addAction("&About Separator Generator...", self.showAbout)
+        menu_bar.addMenu(about_menu)
         layout.setMenuBar(menu_bar)
 
         self.last_dir = ""
@@ -292,6 +299,27 @@ class separatorEditor(QDialog):
             "You've changed your separator list but haven't saved it.\n\nDiscard your changes?",
         )
         return answer == QMessageBox.StandardButton.Yes
+
+    def openLink(self, url):
+        qDebug(f"[SepGen] Opening {url}")
+        QDesktopServices.openUrl(QUrl(url))
+
+    def showAbout(self):
+        QMessageBox.about(
+            self,
+            "About Separator Generator",
+            f"""
+            <h3 style="margin:0">Separator Generator {__meta__.VERSION}</h3>
+            <p>Builds categorized, color-graded separators for your Mod Organizer 2 mod list.</p>
+            <p>by <i>Furglitch</i></p>
+            <p>
+                <a href="{__meta__.DOCS_URL}">Documentation</a> &middot;
+                <a href="{__meta__.NEXUS_URL}">Nexus Mods</a> &middot;
+                <a href="{__meta__.GITHUB_URL}">GitHub</a>
+            </p>
+            <p>Licensed under the <a href="{__meta__.LICENSE_URL}">GNU General Public License v3.0</a>.</p>
+            """,
+        )
 
     def openSettings(self):
         separatorSettings(self).exec()
