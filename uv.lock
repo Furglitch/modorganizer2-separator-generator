@@ -4,7 +4,7 @@ requires-python = ">=3.12"
 
 [[package]]
 name = "mo2-separator-generator"
-version = "2.0.0"
+version = "2.0.0rc1"
 source = { virtual = "." }
 
 [package.dev-dependencies]

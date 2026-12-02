@@ -5,7 +5,7 @@ from PyQt6.QtWidgets import QMainWindow
 from . import var
 from .editor import separatorEditor
 
-PLUGIN_VERSION = mobase.VersionInfo(2, 0, 0, mobase.ReleaseType.PRE_ALPHA)
+PLUGIN_VERSION = mobase.VersionInfo("2.0.0-rc1")
 
 
 class SeparatorGeneratorTool(mobase.IPluginTool):

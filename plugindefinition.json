@@ -1,0 +1,24 @@
+{
+  "Name": "Separator Generator",
+  "Author": "Furglitch",
+  "Description": "Separator Generator is a Mod Organizer 2 plugin that builds categorized, color-graded separators for your mod list.",
+  "NexusUrl": "https://www.nexusmods.com/site/mods/1131",
+  "GithubUrl": "https://github.com/Furglitch/modorganizer2-separator-generator",
+  "DocsUrl": "https://docs.furglitch.com/modorganizer2-separator-generator",
+  "Versions": [
+    {
+      "Version": "2.0.0-rc1",
+      "Released": "2026-12-01",
+      "MinSupport": "2.5.2",
+      "MaxSupport": "2.5.2",
+      "MinWorking": "2.5.2",
+      "ReleaseNotes": [],
+      "DownloadUrl": "https://github.com/Furglitch/modorganizer2-separator-generator/releases/download/2.0.0-rc1/modorganizer2-separator-plugin-2.0.0-rc1.zip",
+      "PluginPath": [
+        "modorganizer2-separator-plugin"
+      ],
+      "LocalePath": [],
+      "DataPath": []
+    }
+  ]
+}
