@@ -51,6 +51,8 @@ class separatorEditor(QDialog):
         file_menu.addAction("&Open...", self.openList)
         file_menu.addAction("&Save...", self.saveList)
         file_menu.addSeparator()
+        file_menu.addAction("&Import from Mod List", self.importList)
+        file_menu.addSeparator()
         file_menu.addAction("Se&ttings...", self.openSettings)
         file_menu.addSeparator()
         file_menu.addAction("&Close", self.close)
@@ -351,6 +353,47 @@ class separatorEditor(QDialog):
             return
         self.tree.clear()  # Loaded lists start collapsed
         self.refreshTree()
+
+    def importList(self):
+        plugin_instance = getattr(__meta__, "_plugin", None)
+        if not plugin_instance or not hasattr(plugin_instance, "_organizer"):
+            QMessageBox.critical(self, "Error", "Failed to access Mod Organizer")
+            qDebug("[SepGen] Failed to get plugin instance")
+            return
+        if not self.confirmDiscard():
+            return
+
+        organizer = plugin_instance._organizer
+        separators = generate.readSeparators(organizer)
+        profile = organizer.profile().name()
+        if not separators:
+            QMessageBox.information(
+                self, "Import", f'Profile "{profile}" has no separators to import.'
+            )
+            return
+
+        skipped, headers_used = var.importSeparators(separators)
+        self.tree.clear()  # Imported lists start collapsed
+        self.refreshTree()
+
+        count = sum(1 + len(category["sub"]) for category in var.categories)
+        message = f'Imported {count} separators from profile "{profile}".'
+        if skipped:
+            message += (
+                f"\n\nSkipped {len(skipped)} that couldn't be read:\n"
+                + "\n".join(skipped)
+            )
+        # Generating with a different header would add a second set of categories
+        other_headers = sorted(h for h in headers_used if h and h != var.header)
+        if other_headers:
+            message += (
+                f"\n\nSome categories use the {' / '.join(other_headers)} header, but your "
+                f"settings use {var.header}. Generating would add those categories again."
+            ).replace("the None header", "no header")
+        if skipped or other_headers:
+            QMessageBox.warning(self, "Import", message)
+        else:
+            QMessageBox.information(self, "Import", message)
 
     def saveList(self):
         path, _ = QFileDialog.getSaveFileName(

@@ -40,6 +40,29 @@ def createSeparators(organizer):
     return created, skipped, failed
 
 
+def readColor(meta_path):
+    """Separator color from a meta.ini, or None if it has none"""
+    if not meta_path.exists():
+        return None
+    value = QSettings(str(meta_path), QSettings.Format.IniFormat).value("color")
+    color = value if isinstance(value, QColor) else QColor(str(value or ""))
+    return color.name() if color.isValid() else None
+
+
+def readSeparators(organizer):
+    """Separators in the current profile, as (name without _separator, color) in list order"""
+    mods_path = Path(organizer.modsPath())
+    separators = []
+    for name in organizer.modList().allModsByProfilePriority():
+        if not name.endswith("_separator"):
+            continue
+        separators.append(
+            (name.removesuffix("_separator"), readColor(mods_path / name / "meta.ini"))
+        )
+    qDebug(f"[SepGen] Found {len(separators)} separators in the mod list")
+    return separators
+
+
 def orderSeparators(organizer, names):
     """Move separators to the bottom of the mod list, in the given order"""
     modlist = organizer.modList()

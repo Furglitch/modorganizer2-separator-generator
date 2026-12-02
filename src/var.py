@@ -323,6 +323,84 @@ def loadSeparators(path):
     qDebug(f"[SepGen] Loaded {len(categories)} categories from {path}")
 
 
+# Importing from the mod list
+SUBCATEGORY_PATTERN = re.compile(r"\d+\. (.+)")
+# Stripped from category names that don't match any header
+DECORATION = " -=~+[]()_"
+
+
+def parseCategory(name):
+    """Category name and the header it uses (None if it doesn't match one)"""
+    for header_name, (start, end) in HEADERS.items():
+        if header_name == "None":
+            continue
+        if (
+            len(name) > len(start) + len(end)
+            and name.startswith(start)
+            and name.endswith(end)
+        ):
+            return name[len(start) : len(name) - len(end)], header_name
+    stripped = name.strip(DECORATION)
+    if stripped == name:
+        return name, "None"
+    return stripped or name, None
+
+
+def importSeparators(separators):
+    """
+    Replace the current list with separators from the mod list.
+    separators is (name without _separator, color or None) pairs in mod list order.
+    Returns (skipped names, set of headers used by the categories)
+    """
+    global startColor, endColor, saved
+    loaded = []
+    current = None  # Category that following subcategories belong to
+    colors = []
+    headers_used = set()
+    skipped = []
+
+    for folder_name, color in separators:
+        match = SUBCATEGORY_PATTERN.fullmatch(folder_name)
+        try:
+            if match:
+                if current is None:
+                    raise ValueError("Subcategory before any category")
+                sub = cleanName(match.group(1))
+                if sub in current["sub"]:
+                    raise ValueError(f'Already under "{current["name"]}"')
+                current["sub"].append(sub)
+                continue
+
+            name, header_name = parseCategory(folder_name)
+            name = cleanName(name)
+        except ValueError as e:
+            qDebug(f"[SepGen] Import skipped {folder_name}: {e}")
+            skipped.append(folder_name)
+            continue
+
+        headers_used.add(header_name)
+        if color:
+            colors.append(color)
+        # A category listed twice keeps its first spot, later subcategories join it
+        current = next(
+            (category for category in loaded if category["name"] == name), None
+        )
+        if current is None:
+            current = {"name": name, "sub": []}
+            loaded.append(current)
+
+    categories[:] = loaded
+    if colors:
+        startColor = colors[0].lower()
+        endColor = colors[-1].lower()
+    else:
+        startColor = DEFAULT_START
+        endColor = DEFAULT_END
+    saved = True
+    qDebug(f"[SepGen] Imported {len(categories)} categories, skipped {len(skipped)}")
+    return skipped, headers_used
+
+
 def listExamples():
     """Example names and paths, sorted by name"""
     if not EXAMPLES_PATH.exists():
