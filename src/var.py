@@ -137,6 +137,50 @@ def moveSeparator(position, offset):
     return (cat_index, target)
 
 
+# Converting keeps the separators in the same mod list order
+def convertToSubcategory(cat_index):
+    """Make a category a subcategory of the one above it, bringing its subcategories along"""
+    global saved
+    if cat_index == 0:
+        raise ValueError("The first category has no category above it to go under.")
+    category = categories[cat_index]
+    parent = categories[cat_index - 1]
+    moving = [category["name"], *category["sub"]]
+    clashes = [
+        name for name in moving if name in parent["sub"] or moving.count(name) > 1
+    ]
+    if clashes:
+        raise ValueError(
+            f'"{parent["name"]}" would have more than one: {", ".join(dict.fromkeys(clashes))}'
+        )
+
+    position = (cat_index - 1, len(parent["sub"]))
+    parent["sub"].extend(moving)
+    categories.pop(cat_index)
+    saved = False
+    qDebug(
+        f"[SepGen] Category converted to subcategory: {category['name']} in {parent['name']}"
+    )
+    return position
+
+
+def convertToCategory(position):
+    """Make a subcategory a category, taking the subcategories below it along"""
+    global saved
+    cat_index, sub_index = position
+    parent = categories[cat_index]
+    name = parent["sub"][sub_index]
+    if findCategory(name) is not None:
+        raise ValueError(f'Category "{name}" already exists.')
+
+    following = parent["sub"][sub_index + 1 :]
+    del parent["sub"][sub_index:]
+    categories.insert(cat_index + 1, {"name": name, "sub": following})
+    saved = False
+    qDebug(f"[SepGen] Subcategory converted to category: {name}")
+    return (cat_index + 1, None)
+
+
 # Gradient processing
 def hexRGB(color):
     color = color.lstrip("#")

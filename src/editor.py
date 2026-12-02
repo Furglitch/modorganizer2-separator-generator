@@ -83,6 +83,8 @@ class separatorEditor(QDialog):
         self.tree = QTreeWidget()
         self.tree.setHeaderHidden(True)
         self.tree.currentItemChanged.connect(self.on_selection_changed)
+        self.tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.tree.customContextMenuRequested.connect(self.showContextMenu)
         layout.addWidget(self.tree)
 
         optionsBox = QHBoxLayout()
@@ -281,6 +283,35 @@ class separatorEditor(QDialog):
         if position is None:
             return
         self.refreshTree(var.moveSeparator(position, offset))
+
+    def showContextMenu(self, pos):
+        item = self.tree.itemAt(pos)
+        if item is None:
+            return
+        self.tree.setCurrentItem(item)
+        cat_index, sub_index = item.data(0, POSITION_ROLE)
+
+        menu = QMenu(self)
+        if sub_index is None:
+            action = menu.addAction("Convert to &Subcategory", self.convertSeparator)
+            action.setEnabled(cat_index > 0)
+        else:
+            menu.addAction("Convert to &Category", self.convertSeparator)
+        menu.exec(self.tree.viewport().mapToGlobal(pos))
+
+    def convertSeparator(self):
+        position = self.getSelected()
+        if position is None:
+            return
+        try:
+            if position[1] is None:
+                position = var.convertToSubcategory(position[0])
+            else:
+                position = var.convertToCategory(position)
+        except ValueError as e:
+            QMessageBox.warning(self, "Warning", str(e))
+            return
+        self.refreshTree(position)
 
     def pickColor(self, which):
         current = var.startColor if which == "start" else var.endColor
