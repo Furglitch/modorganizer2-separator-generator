@@ -8,6 +8,9 @@ DEFAULT_START = "#000000"
 DEFAULT_END = "#ffffff"
 EXAMPLES_PATH = Path(__file__).parent / "examples"
 FILE_VERSION = 2
+DEFAULT_HEADER = "Bracket"
+DEFAULT_CASING = "Unchanged"
+CASINGS = ["Unchanged", "Capitalize", "UPPER", "lower"]
 
 # Characters Windows doesn't allow in folder names
 INVALID_CHARS = '<>:"/\\|?*'
@@ -40,8 +43,12 @@ HEADERS = {
 categories = []
 startColor = DEFAULT_START
 endColor = DEFAULT_END
-header = "Bracket"
 saved = True
+
+# Settings, loaded from MO2's plugin settings by loadSettings()
+header = DEFAULT_HEADER
+categoryCasing = DEFAULT_CASING
+subcategoryCasing = DEFAULT_CASING
 
 
 def resetSeparators():
@@ -161,15 +168,58 @@ def getGradient():
 
 def getSeparators():
     """Mod folder names in list order, each with its color (None for subcategories)"""
-    start, end = HEADERS[header]
     separators = []
     sub_number = 0
     for category, color in zip(categories, getGradient()):
-        separators.append((f"{start}{category['name']}{end}_separator", color))
+        separators.append((f"{formatCategory(category['name'])}_separator", color))
         for sub in category["sub"]:
             sub_number += 1
-            separators.append((f"{sub_number}. {sub}_separator", None))
+            separators.append((f"{formatSubcategory(sub, sub_number)}_separator", None))
     return separators
+
+
+def formatCategory(name, header_name=None, casing=None):
+    """Category separator name, using the current settings unless overridden"""
+    start, end = HEADERS[header_name or header]
+    return f"{start}{applyCasing(name, casing or categoryCasing)}{end}"
+
+
+def formatSubcategory(name, number, casing=None):
+    """Subcategory separator name, using the current settings unless overridden"""
+    return f"{number}. {applyCasing(name, casing or subcategoryCasing)}"
+
+
+def applyCasing(text, casing):
+    if casing == "Capitalize":
+        # Only the first letter of each word, so acronyms like "DLC" survive
+        return " ".join(word[:1].upper() + word[1:] for word in text.split(" "))
+    if casing == "UPPER":
+        return text.upper()
+    if casing == "lower":
+        return text.lower()
+    return text
+
+
+# Settings
+def loadSettings(organizer, plugin_name):
+    """Read settings from MO2, falling back to defaults for anything invalid"""
+    global header, categoryCasing, subcategoryCasing
+    value = organizer.pluginSetting(plugin_name, "header")
+    header = value if value in HEADERS else DEFAULT_HEADER
+    value = organizer.pluginSetting(plugin_name, "category_casing")
+    categoryCasing = value if value in CASINGS else DEFAULT_CASING
+    value = organizer.pluginSetting(plugin_name, "subcategory_casing")
+    subcategoryCasing = value if value in CASINGS else DEFAULT_CASING
+    qDebug(
+        f"[SepGen] Settings loaded: header {header}, category casing {categoryCasing}, subcategory casing {subcategoryCasing}"
+    )
+
+
+def saveSettings(organizer, plugin_name, header_name, cat_casing, sub_casing):
+    organizer.setPluginSetting(plugin_name, "header", header_name)
+    organizer.setPluginSetting(plugin_name, "category_casing", cat_casing)
+    organizer.setPluginSetting(plugin_name, "subcategory_casing", sub_casing)
+    loadSettings(organizer, plugin_name)
 
 
 def setColor(which, color):

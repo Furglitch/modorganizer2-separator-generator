@@ -23,6 +23,7 @@ from PyQt6.QtWidgets import (
 )
 
 from . import __meta__, generate, var
+from .settings import separatorSettings
 from .debug import qDebug
 
 POSITION_ROLE = Qt.ItemDataRole.UserRole
@@ -49,6 +50,8 @@ class separatorEditor(QDialog):
         file_menu.addAction("&New", self.newList)
         file_menu.addAction("&Open...", self.openList)
         file_menu.addAction("&Save...", self.saveList)
+        file_menu.addSeparator()
+        file_menu.addAction("Se&ttings...", self.openSettings)
         file_menu.addSeparator()
         file_menu.addAction("&Close", self.close)
         menu_bar.addMenu(file_menu)
@@ -289,6 +292,9 @@ class separatorEditor(QDialog):
             "You've changed your separator list but haven't saved it.\n\nDiscard your changes?",
         )
         return answer == QMessageBox.StandardButton.Yes
+
+    def openSettings(self):
+        separatorSettings(self).exec()
 
     def newList(self):
         if not self.confirmDiscard():

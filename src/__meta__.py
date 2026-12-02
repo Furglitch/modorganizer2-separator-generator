@@ -2,6 +2,7 @@ import mobase  # type: ignore
 from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QMainWindow
 
+from . import var
 from .editor import separatorEditor
 
 PLUGIN_VERSION = mobase.VersionInfo(2, 0, 0, mobase.ReleaseType.PRE_ALPHA)
@@ -57,10 +58,29 @@ class SeparatorGeneratorTool(mobase.IPluginTool):
     def display(self) -> None:
         if not hasattr(self, "_editor") or self._editor is None:
             self._editor = separatorEditor(getattr(self, "_parent", None))
+        # Pick up changes made in MO2's own settings page
+        var.loadSettings(self._organizer, self.name())
         self._editor.exec()
 
     def settings(self):
-        return [mobase.PluginSetting("enabled", "Enable", True)]
+        return [
+            mobase.PluginSetting("enabled", "Enable", True),
+            mobase.PluginSetting(
+                "header",
+                f"Category header style ({', '.join(var.HEADERS)})",
+                var.DEFAULT_HEADER,
+            ),
+            mobase.PluginSetting(
+                "category_casing",
+                f"Category name casing ({', '.join(var.CASINGS)})",
+                var.DEFAULT_CASING,
+            ),
+            mobase.PluginSetting(
+                "subcategory_casing",
+                f"Subcategory name casing ({', '.join(var.CASINGS)})",
+                var.DEFAULT_CASING,
+            ),
+        ]
 
     def onUserInterfaceInitializedCallback(self, main_window: "QMainWindow"):
         self._editor = separatorEditor(main_window)
