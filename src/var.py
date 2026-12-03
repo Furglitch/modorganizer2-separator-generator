@@ -211,14 +211,26 @@ def getGradient():
 
 
 def getSeparators():
-    """Mod folder names in list order, each with its color (None for subcategories)"""
+    """
+    Separators in list order, as (mod folder name, color, category text, subcategory text).
+    Subcategories have no color, categories have no subcategory text.
+    The texts are the names without the number or _separator, used to match existing separators.
+    """
     separators = []
     sub_number = 0
     for category, color in zip(categories, getGradient()):
-        separators.append((f"{formatCategory(category['name'])}_separator", color))
+        cat_text = formatCategory(category["name"])
+        separators.append((f"{cat_text}_separator", color, cat_text, None))
         for sub in category["sub"]:
             sub_number += 1
-            separators.append((f"{formatSubcategory(sub, sub_number)}_separator", None))
+            separators.append(
+                (
+                    f"{formatSubcategory(sub, sub_number)}_separator",
+                    None,
+                    cat_text,
+                    applyCasing(sub, subcategoryCasing),
+                )
+            )
     return separators
 
 

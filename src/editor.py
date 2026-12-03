@@ -35,6 +35,10 @@ def swatch(color):
     return QIcon(pixmap)
 
 
+def plural(count, singular, multiple=None):
+    return f"{count} {singular if count == 1 else multiple or singular + 's'}"
+
+
 class separatorEditor(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -461,41 +465,82 @@ class separatorEditor(QDialog):
             return
 
         organizer = plugin_instance._organizer
-        count = len(var.getSeparators())
-        answer = QMessageBox.question(
-            self,
-            "Generate Separators",
-            f'Add {count} separators to the bottom of profile "{organizer.profile().name()}"?\n\n'
-            "Separators that already exist will be skipped.",
-        )
-        if answer != QMessageBox.StandardButton.Yes:
+        plan = generate.planSeparators(organizer)
+        renames, create, skipped = plan["rename"], plan["create"], plan["skipped"]
+        if not renames and not create:
+            message = "All separators already exist, nothing to do."
+            if skipped:
+                message += self.describeSkipped(skipped)
+            QMessageBox.information(self, "Generate Separators", message)
             return
 
-        created, skipped, failed = generate.createSeparators(organizer)
+        def shortName(name):
+            return name.removesuffix("_separator")
+
+        message = f'Profile "{organizer.profile().name()}":\n'
+        if create:
+            message += f"\nCreate {plural(len(create), 'new separator')}."
+        if renames:
+            message += f"\nRenumber {plural(len(renames), 'existing subcategory', 'existing subcategories')}."
+        if skipped:
+            message += self.describeSkipped(skipped)
+        message += "\n\nContinue?"
+
+        details = []
+        for name, color, anchor in create:
+            place = f"above {shortName(anchor)}" if anchor else "at the bottom"
+            details.append(f"Create {shortName(name)} {place}")
+        for old, new in renames:
+            details.append(f"Rename {shortName(old)} to {shortName(new)}")
+
+        box = QMessageBox(
+            QMessageBox.Icon.Question, "Generate Separators", message, parent=self
+        )
+        box.setStandardButtons(
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+        )
+        box.setDetailedText("\n".join(details))
+        if box.exec() != QMessageBox.StandardButton.Yes:
+            return
+
+        # Renames first, so new separators can take the names they free up
+        renamed, failed = generate.renameSeparators(organizer, renames)
+        created, create_failed = generate.createSeparators(organizer, create)
+        failed += create_failed
         qDebug(
-            f"[SepGen] Created {len(created)}, skipped {len(skipped)}, failed {len(failed)}"
+            f"[SepGen] Created {len(created)}, renamed {len(renamed)}, failed {len(failed)}"
         )
         if not created:
-            self.showResult(created, skipped, failed)
+            self.showResult(created, renamed, failed)
             return
 
         # MO2 only sees the new folders after a refresh, which finishes asynchronously
         organizer.onNextRefresh(
-            lambda: self.on_refreshed(organizer, created, skipped, failed), False
+            lambda: self.on_refreshed(organizer, created, renamed, failed), False
         )
         organizer.refresh()
 
-    def on_refreshed(self, organizer, created, skipped, failed):
-        missing = generate.orderSeparators(organizer, created)
-        created = [name for name in created if name not in missing]
-        self.showResult(created, skipped, failed + missing)
+    def describeSkipped(self, skipped):
+        return (
+            f"\n\n{len(skipped)} can't be used because another mod already has the name:\n"
+            + "\n".join(name.removesuffix("_separator") for name in skipped)
+        )
 
-    def showResult(self, created, skipped, failed):
-        message = f"Created {len(created)} separators."
-        if skipped:
-            message += f"\nSkipped {len(skipped)} that already exist."
+    def on_refreshed(self, organizer, created, renamed, failed):
+        missing = generate.orderSeparators(organizer, created)
+        created = [name for name, anchor in created if name not in missing]
+        self.showResult(created, renamed, failed + missing)
+
+    def showResult(self, created, renamed, failed):
+        message = f"Created {plural(len(created), 'separator')}."
+        if renamed:
+            message += (
+                f"\nRenumbered {plural(len(renamed), 'subcategory', 'subcategories')}."
+            )
         if failed:
-            message += f"\n\nFailed to create {len(failed)}:\n" + "\n".join(failed)
+            message += f"\n\nFailed for {len(failed)}:\n" + "\n".join(
+                name.removesuffix("_separator") for name in failed
+            )
             QMessageBox.warning(self, "Generate Separators", message)
         else:
             QMessageBox.information(self, "Generate Separators", message)
