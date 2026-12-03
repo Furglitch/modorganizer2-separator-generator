@@ -7,11 +7,8 @@ from . import var
 from .debug import qDebug
 
 
-def readExistingSubcategories(organizer):
-    """
-    Subcategory separators in the current profile, keyed by (category text, subcategory text).
-    Each key maps to a list of folder names in list order, in case of duplicates.
-    """
+def readExisting(organizer):
+    categories = {}
     subcategories = {}
     category = None
     for name in organizer.modList().allModsByProfilePriority():
@@ -20,40 +17,43 @@ def readExistingSubcategories(organizer):
         text = name.removesuffix("_separator")
         match = var.SUBCATEGORY_PATTERN.fullmatch(text)
         if not match:
-            category = text.casefold()
+            category = var.parseCategory(text)[0].casefold()
+            categories.setdefault(category, name)
         elif category is not None:
             key = (category, match.group(1).casefold())
             subcategories.setdefault(key, []).append(name)
-    return subcategories
+    return categories, subcategories
 
 
 def planSeparators(organizer):
     """
     Work out what generating will do, without changing anything.
     Returns a dict with:
-      rename: [(old name, new name)] for subcategories whose number changed
+      rename: [(old name, new name)] for separators whose number, header or casing changed
       create: [(name, color, anchor)] where anchor is the existing separator to go above,
               or None for the bottom of the list
       skipped: names that can't be used because another mod already has them
     """
     modlist = organizer.modList()
     existing = {name.casefold() for name in modlist.allMods()}
-    existing_subs = readExistingSubcategories(organizer)
+    existing_cats, existing_subs = readExisting(organizer)
 
-    # Match each separator in the list to one that already exists
-    entries = []  # [name, color, existing name or None]
-    for name, color, cat_text, sub_text in var.getSeparators():
+    # Match each separator in the list to one that already exists, and rename any
+    # whose number, header or casing doesn't match the current settings
+    entries = []  # (name, color, existing name or None)
+    renames = []
+    for name, color, cat_name, sub_text in var.getSeparators():
         if sub_text is None:
-            entries.append([name, color, name if name.casefold() in existing else None])
-            continue
-        candidates = existing_subs.get((cat_text.casefold(), sub_text.casefold()), [])
-        entries.append([name, color, candidates.pop(0) if candidates else None])
-
-    renames = [
-        (old, name)
-        for name, color, old in entries
-        if old and old.casefold() != name.casefold()
-    ]
+            old = existing_cats.get(cat_name.casefold())
+            if old is None and name.casefold() in existing:
+                old = name
+        else:
+            key = (cat_name.casefold(), sub_text.casefold())
+            candidates = existing_subs.get(key, [])
+            old = candidates.pop(0) if candidates else None
+        if old and old != name:
+            renames.append((old, name))
+        entries.append((name, color, old))
     # Names still in use once the renames are done
     taken = existing - {old.casefold() for old, new in renames}
 
@@ -78,7 +78,7 @@ def planSeparators(organizer):
             final_names.append(name)
         elif old is None:
             final_names.append(None)
-        elif old.casefold() == name.casefold() or name in renamed:
+        elif old == name or name in renamed:
             final_names.append(name)
         else:
             skipped.append(name)  # Rename was blocked, it keeps its old name

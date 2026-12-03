@@ -481,7 +481,7 @@ class separatorEditor(QDialog):
         if create:
             message += f"\nCreate {plural(len(create), 'new separator')}."
         if renames:
-            message += f"\nRenumber {plural(len(renames), 'existing subcategory', 'existing subcategories')}."
+            message += f"\nRename {plural(len(renames), 'existing separator')}."
         if skipped:
             message += self.describeSkipped(skipped)
         message += "\n\nContinue?"
@@ -534,9 +534,7 @@ class separatorEditor(QDialog):
     def showResult(self, created, renamed, failed):
         message = f"Created {plural(len(created), 'separator')}."
         if renamed:
-            message += (
-                f"\nRenumbered {plural(len(renamed), 'subcategory', 'subcategories')}."
-            )
+            message += f"\nRenamed {plural(len(renamed), 'separator')}."
         if failed:
             message += f"\n\nFailed for {len(failed)}:\n" + "\n".join(
                 name.removesuffix("_separator") for name in failed
