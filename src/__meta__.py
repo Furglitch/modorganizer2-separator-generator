@@ -5,7 +5,7 @@ from PyQt6.QtWidgets import QMainWindow
 from . import var
 from .editor import separatorEditor
 
-VERSION = "2.0.0-rc1"
+VERSION = "2.0.0"
 PLUGIN_VERSION = mobase.VersionInfo(VERSION)
 
 DOCS_URL = "https://docs.furglitch.com/modorganizer2-separator-generator"

@@ -7,13 +7,13 @@
   "DocsUrl": "https://docs.furglitch.com/modorganizer2-separator-generator",
   "Versions": [
     {
-      "Version": "2.0.0-rc1",
-      "Released": "2026-12-01",
+      "Version": "2.0.0",
+      "Released": "2026-12-04",
       "MinSupport": "2.5.2",
       "MaxSupport": "2.5.2",
       "MinWorking": "2.5.2",
       "ReleaseNotes": [],
-      "DownloadUrl": "https://github.com/Furglitch/modorganizer2-separator-generator/releases/download/2.0.0-rc1/modorganizer2-separator-plugin-2.0.0-rc1.zip",
+      "DownloadUrl": "https://github.com/Furglitch/modorganizer2-separator-generator/releases/download/2.0.0/modorganizer2-separator-plugin-2.0.0.zip",
       "PluginPath": [
         "modorganizer2-separator-plugin"
       ],
