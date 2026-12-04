@@ -1,0 +1,49 @@
+name: Build Artifact
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "src/**"
+      - "LICENSE"
+      - "README.md"
+      - ".github/workflows/artifact.yml"
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - "src/**"
+      - "LICENSE"
+      - "README.md"
+      - ".github/workflows/artifact.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: artifact-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create package directory
+        run: |
+          rm -rf modorganizer2-separator-plugin
+          cp -R src/ modorganizer2-separator-plugin
+          find modorganizer2-separator-plugin -name "__pycache__" -type d -prune -exec rm -rf {} +
+          cp LICENSE modorganizer2-separator-plugin/
+          test -f README.md && cp README.md modorganizer2-separator-plugin/ || true
+
+      - name: Create zip archive
+        run: |
+          zip -r modorganizer2-separator-plugin.zip modorganizer2-separator-plugin
+
+      - name: Upload Package Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: modorganizer2-separator-plugin-artifact
+          path: modorganizer2-separator-plugin.zip

@@ -1,0 +1,66 @@
+name: build-release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version to build'
+        required: true
+        default: '2.X.X'
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    env:
+      VERSION: ${{ github.event.inputs.version }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.2.2
+
+      # The plugin, plugindefinition.json and its DownloadUrl all have to agree
+      - name: Check version
+        run: |
+          plugin_version=$(sed -n 's/^VERSION = "\(.*\)"$/\1/p' src/__meta__.py)
+          definition_version=$(jq -r '.Versions[-1].Version' plugindefinition.json)
+          download_url=$(jq -r '.Versions[-1].DownloadUrl' plugindefinition.json)
+          expected_url="https://github.com/${{ github.repository }}/releases/download/$VERSION/modorganizer2-separator-plugin-$VERSION.zip"
+          failed=0
+          if [ "$plugin_version" != "$VERSION" ]; then
+            echo "::error::src/__meta__.py VERSION is $plugin_version, not $VERSION"; failed=1
+          fi
+          if [ "$definition_version" != "$VERSION" ]; then
+            echo "::error::plugindefinition.json latest Version is $definition_version, not $VERSION"; failed=1
+          fi
+          if [ "$download_url" != "$expected_url" ]; then
+            echo "::error::plugindefinition.json DownloadUrl is $download_url, expected $expected_url"; failed=1
+          fi
+          exit $failed
+
+      - name: Create package directory
+        run: |
+          rm -rf modorganizer2-separator-plugin
+          cp -R src/ modorganizer2-separator-plugin
+          find modorganizer2-separator-plugin -name "__pycache__" -type d -prune -exec rm -rf {} +
+          cp LICENSE modorganizer2-separator-plugin/
+          test -f README.md && cp README.md modorganizer2-separator-plugin/ || true
+
+      - name: Create release archive
+        run: |
+          zip -r "modorganizer2-separator-plugin-$VERSION.zip" modorganizer2-separator-plugin/
+
+      # Versions with a suffix like -rc1 are marked as pre-releases
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          prerelease=""
+          case "$VERSION" in *-*) prerelease="--prerelease" ;; esac
+          gh release create "$VERSION" "modorganizer2-separator-plugin-$VERSION.zip" \
+            --target "$GITHUB_SHA" \
+            --title "$VERSION" \
+            --notes "Separator Generator v$VERSION" \
+            $prerelease
