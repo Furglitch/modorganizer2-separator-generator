@@ -407,7 +407,7 @@ class separatorEditor(QDialog):
             )
             return
 
-        skipped, headers_used = var.importSeparators(separators)
+        skipped = var.importSeparators(separators)
         self.tree.clear()  # Imported lists start collapsed
         self.refreshTree()
 
@@ -418,14 +418,6 @@ class separatorEditor(QDialog):
                 f"\n\nSkipped {len(skipped)} that couldn't be read:\n"
                 + "\n".join(skipped)
             )
-        # Generating with a different header would add a second set of categories
-        other_headers = sorted(h for h in headers_used if h and h != var.header)
-        if other_headers:
-            message += (
-                f"\n\nSome categories use the {' / '.join(other_headers)} header, but your "
-                f"settings use {var.header}. Generating would add those categories again."
-            ).replace("the None header", "no header")
-        if skipped or other_headers:
             QMessageBox.warning(self, "Import", message)
         else:
             QMessageBox.information(self, "Import", message)

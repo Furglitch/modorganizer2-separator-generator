@@ -17,7 +17,7 @@ def readExisting(organizer):
         text = name.removesuffix("_separator")
         match = var.SUBCATEGORY_PATTERN.fullmatch(text)
         if not match:
-            category = var.parseCategory(text)[0].casefold()
+            category = var.parseCategory(text).casefold()
             categories.setdefault(category, name)
         elif category is not None:
             key = (category, match.group(1).casefold())

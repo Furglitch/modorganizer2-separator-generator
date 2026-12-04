@@ -392,33 +392,28 @@ DECORATION = " -=~+[]()_"
 
 
 def parseCategory(name):
-    """Category name and the header it uses (None if it doesn't match one)"""
-    for header_name, (start, end) in HEADERS.items():
-        if header_name == "None":
-            continue
+    """Category name without its header, or decoration if it doesn't match a header"""
+    for start, end in HEADERS.values():
         if (
-            len(name) > len(start) + len(end)
+            start
+            and len(name) > len(start) + len(end)
             and name.startswith(start)
             and name.endswith(end)
         ):
-            return name[len(start) : len(name) - len(end)], header_name
-    stripped = name.strip(DECORATION)
-    if stripped == name:
-        return name, "None"
-    return stripped or name, None
+            return name[len(start) : len(name) - len(end)]
+    return name.strip(DECORATION) or name
 
 
 def importSeparators(separators):
     """
     Replace the current list with separators from the mod list.
     separators is (name without _separator, color or None) pairs in mod list order.
-    Returns (skipped names, set of headers used by the categories)
+    Returns the names that couldn't be read.
     """
     global startColor, endColor, saved
     loaded = []
     current = None  # Category that following subcategories belong to
     colors = []
-    headers_used = set()
     skipped = []
 
     for folder_name, color in separators:
@@ -433,14 +428,12 @@ def importSeparators(separators):
                 current["sub"].append(sub)
                 continue
 
-            name, header_name = parseCategory(folder_name)
-            name = cleanName(name)
+            name = cleanName(parseCategory(folder_name))
         except ValueError as e:
             qDebug(f"[SepGen] Import skipped {folder_name}: {e}")
             skipped.append(folder_name)
             continue
 
-        headers_used.add(header_name)
         if color:
             colors.append(color)
         # A category listed twice keeps its first spot, later subcategories join it
@@ -460,7 +453,7 @@ def importSeparators(separators):
         endColor = DEFAULT_END
     saved = True
     qDebug(f"[SepGen] Imported {len(categories)} categories, skipped {len(skipped)}")
-    return skipped, headers_used
+    return skipped
 
 
 def listExamples():
