@@ -1,0 +1,70 @@
+---
+title: Saving and Opening Lists
+sidebar_position: 4
+---
+
+Lists can be saved as `.json` files, to keep them after MO2 closes, share them, or use them in another instance.
+
+## Saving and Opening
+
+- **File → Save...** saves your list and gradient colors. The file chooser starts in the last folder you used, or your MO2 instance folder.
+- **File → Open...** opens a saved list, replacing your current one. Lists saved by version 1 open too.
+
+If a file can't be opened, nothing changes and you'll see why, such as a name that breaks the [name rules](./building.mdx#name-rules), a category listed twice, or an invalid color.
+
+:::note
+Your header style and casing are [Settings](./settings.mdx), not part of the list, so they aren't saved in the file.
+:::
+
+## Examples
+
+The **Examples** menu loads ready-made lists:
+
+- Cyberpunk 2077
+- Fallout 4
+- Skyrim SE
+
+They're a good starting point: load one, then add, remove and rearrange to suit your mod list.
+
+:::tip
+You can add your own examples by saving a list into the plugin's `examples` folder (`plugins/modorganizer2-separator-plugin/examples/`). It appears in the menu the next time MO2 starts. Updating the plugin may replace that folder, so keep a copy elsewhere.
+:::
+
+## File Format
+
+Lists are plain JSON, so they can be edited by hand:
+
+```json
+{
+    "version": 2,
+    "gradient": {
+        "startColor": "#0066b1",
+        "endColor": "#fff773"
+    },
+    "categories": [
+        {
+            "name": "Official Content",
+            "sub": [
+                "DLC",
+                "Creation Club"
+            ]
+        },
+        {
+            "name": "Utilities",
+            "sub": []
+        }
+    ]
+}
+```
+
+| Key | Description |
+|:--|:--|
+| `version` | The file format version. Version 2 is the current format. Files without it are read as version 1. |
+| `gradient.startColor` / `gradient.endColor` | Colors as `#rrggbb`. Optional, defaulting to black and white. |
+| `categories` | The categories, in order. |
+| `categories[].name` | The category's name. |
+| `categories[].sub` | Its subcategories' names, in order. Optional. |
+
+:::warning
+Version 1 can't open version 2 files. If you still use version 1, keep separate copies.
+:::

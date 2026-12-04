@@ -1,0 +1,48 @@
+---
+title: FAQ
+sidebar_position: 9
+---
+
+## General
+
+### What is a separator?
+
+A separator is a special entry in MO2's mod list, used to divide it into sections. Mods below a separator are grouped under it, and can be collapsed. Separators don't contain any files, and don't affect your game.
+
+### Does generating change my mod order?
+
+New separators are inserted into your list, which moves the mods below them down one place each. Mods stay in the same order relative to each other, and under the same separators. Existing separators are only renamed, which doesn't move them.
+
+### Will it delete anything?
+
+No. The plugin never deletes separators or mods. Separators you remove from your list stay in MO2 until you remove them yourself.
+
+### Does it work with every game?
+
+Yes. Separators are part of MO2 itself, so they work for any game MO2 supports. The examples are written for specific games, but you can use any list with any game.
+
+### Which profile does it change?
+
+The one currently selected in MO2. Separator names are shared by every profile in the instance, since they're folders in the `mods` folder, so renaming one affects every profile.
+
+## Using the Plugin
+
+### Can I use separators I already made?
+
+Yes. Choose **File → Import from Mod List** to read them into the plugin. See [Importing Separators](../guide/importing.mdx).
+
+### How do I change all my separators to a different header?
+
+Change the **Category header** in [Settings](../guide/settings.mdx), then generate. Existing categories are renamed to the new header.
+
+### Why are my subcategories numbered?
+
+MO2 needs every separator to have a unique name, and the numbers let subcategories in different categories share a name. See [Why Subcategories Are Numbered](../guide/generating.mdx#why-subcategories-are-numbered).
+
+### Can I change the colors of existing separators?
+
+Not with the plugin. Colors are set when a category separator is created, and generating again doesn't change them, so colors you've picked in MO2 are kept. To recolor one, right-click it in MO2 and choose **Select Color...**.
+
+### Where's my list when I reopen MO2?
+
+Lists are kept while MO2 is open, but not after it closes. Save your list with **File → Save...** to keep it, or use **File → Import from Mod List** to read it back from your profile.

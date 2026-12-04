@@ -1,0 +1,72 @@
+---
+title: Building Your List
+sidebar_position: 1
+---
+
+Your list is made of **categories**, each with any number of **subcategories** under it. In MO2, categories become colored separators with a header around their name, and subcategories become numbered separators below them:
+
+```
+-------- [ Utilities ] -------------------------------------...
+1. Bug Fixes
+2. Quality of Life
+-------- [ Textures ] --------------------------------------...
+3. Landscapes
+```
+
+How names look is controlled in [Settings](./settings.mdx).
+
+## Adding Separators
+
+Under **New Separator**:
+
+- **Category** adds a new category at the end of the list.
+- **Subcategory of** adds a subcategory at the end of the category chosen in the dropdown. Selecting any separator in the list picks its category for you.
+
+Type a name and press <kbd>Enter</kbd>, or click **Add**.
+
+### Name Rules
+
+Separators are folders in MO2's `mods` folder, so their names follow folder name rules:
+
+- They can't be empty.
+- They can't contain any of `< > : " / \ | ? *`
+- They can't end with a period.
+- Two categories can't have the same name, and neither can two subcategories in the same category.
+
+Subcategories in *different* categories can share a name, such as a `Combat` under both `Gameplay` and `Animation`. Their numbers keep them apart in MO2.
+
+## Moving and Removing
+
+Select a separator, then:
+
+- **Move Up** / **Move Down** moves it one place. Categories move among categories, taking their subcategories with them. Subcategories move within their own category.
+- **Remove** removes it from the list. Removing a category with subcategories asks first, since they're removed too.
+
+:::note
+Removing a separator from your list doesn't remove it from MO2. See [Generating Separators](./generating.mdx#nothing-is-deleted).
+:::
+
+## Converting Between Categories and Subcategories
+
+Right-click a separator to change its type. Both keep your separators in the same order they'll appear in MO2.
+
+| On a... | Choose | Result |
+|:--|:--|:--|
+| Category | **Convert to Subcategory** | It becomes a subcategory at the end of the category above it. Its own subcategories follow it. Not available on the first category. |
+| Subcategory | **Convert to Category** | It becomes a category right after its old one. Subcategories below it move under it. |
+
+This is handy after [importing](./importing.mdx) separators that weren't numbered, since every unnumbered separator is read as a category.
+
+:::tip
+Converting a category and then converting it back returns your list to how it was.
+:::
+
+## Colors
+
+Under **Category Gradient**, click **Start** or **End** to pick a color. Categories are colored evenly from the start color, on the first category, to the end color, on the last. With a single category, it uses the start color.
+
+Subcategories aren't colored.
+
+:::note
+Colors are applied when a category separator is **created**. Generating again doesn't recolor categories that already exist, so any colors you've picked by hand in MO2 are kept.
+:::

@@ -1,0 +1,52 @@
+---
+title: Settings
+sidebar_position: 5
+---
+
+Settings control how separator names look in MO2. Open them with **File → Settings...** in the plugin.
+
+![The Settings window, showing the Bracket header and a preview](../.images/settings.png)
+
+The **Preview** updates as you change each option. Click **Save** to keep your changes, or **Cancel** to discard them.
+
+## Options
+
+| Option | Choices | Default |
+|:--|:--|:--|
+| **Category header** | The decoration around category names. See [Header Styles](#header-styles). | Bracket |
+| **Category casing** | How category names are capitalized. See [Casing](#casing). | Unchanged |
+| **Subcategory casing** | How subcategory names are capitalized. | Unchanged |
+
+:::note
+Changing a setting doesn't change any separators straight away. The next time you generate, existing separators are [renamed to match](./generating.mdx#matching-and-renaming).
+:::
+
+### Header Styles
+
+| Style | Example |
+|:--|:--|
+| None | `Utilities` |
+| Simple | `---------- Utilities -------------...` |
+| Bracket | `-------- [ Utilities ] -----------...` |
+| Framed | `+------+ [ Utilities ] +---------...+` |
+| DoubleLine | `======== [ Utilities ] ===========...` |
+| Waved | `~~~~~~~~ [ Utilities ] ~~~~~~~~~~~...` |
+
+The long tail makes the separator stretch across MO2's mod list.
+
+### Casing
+
+| Casing | `quality of life DLC` becomes |
+|:--|:--|
+| Unchanged | `quality of life DLC` |
+| Capitalize | `Quality Of Life DLC` |
+| UPPER | `QUALITY OF LIFE DLC` |
+| lower | `quality of life dlc` |
+
+**Capitalize** only changes the first letter of each word, so names like `DLC` stay as they are.
+
+## In MO2's Settings
+
+The same options are in MO2's own settings: click the wrench (🛠️) icon, open the **Plugins** tab, and select **Separator Generator**. There, they're typed in by hand, so they must match one of the choices above exactly. Anything else falls back to the default.
+
+This is also where the plugin can be turned off, by unticking **Enabled**.

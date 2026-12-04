@@ -1,0 +1,88 @@
+---
+title: Generating Separators
+sidebar_position: 2
+---
+
+Click **Generate Separators** to create your list in MO2. You can generate as often as you like: each time, the plugin compares your list with what's already in your profile, and only makes the changes needed.
+
+## Before Anything Changes
+
+A confirmation shows what will happen in your **current profile**:
+
+- **Create N new separators**: separators in your list that don't exist yet.
+- **Rename N existing separators**: separators that exist, but with a different number, header or casing.
+- Any separators that can't be used, and why. See [Name Conflicts](#name-conflicts).
+
+Click **Show Details...** to see every step, such as:
+
+```
+Create 4. Engine Tweaks above 5. Core Frameworks
+Rename 4. Core Frameworks to 5. Core Frameworks
+```
+
+Click **Yes** to go ahead, or **No** to change nothing. If your profile already matches your list, you'll see **All separators already exist, nothing to do.** instead.
+
+:::note
+Separators are added to the profile that's currently selected in MO2. Generate again after switching profiles to add them there too.
+:::
+
+## Where New Separators Go
+
+Each new separator is placed **directly above the next separator in your list that already exists**. Everything below it moves down one place, so your mods stay under the separators they were under.
+
+For example, adding `Engine Tweaks` between `Modders' Resources` and `Core Frameworks`:
+
+```
+Before                          After
+3. Modders' Resources           3. Modders' Resources
+   mod a                           mod a
+4. Core Frameworks       →      4. Engine Tweaks        ← new, empty
+   mod b                        5. Core Frameworks      ← renamed
+                                   mod b
+```
+
+If nothing after it exists yet, such as when generating into a profile for the first time, a new separator goes to the bottom of your mod list. New separators keep the order they have in your list.
+
+## Matching and Renaming
+
+Separators already in your profile are matched to your list by **name**, not by their exact folder name:
+
+- A **category** matches if its name is the same once its header is removed. `Utilities`, `== Utilities ==` and `-------- [ Utilities ] ---...` all match a category called `Utilities`.
+- A **subcategory** matches if it has the same name, under the same category. Its number doesn't matter.
+- Matching ignores capitalization.
+
+A matched separator whose name isn't exactly what your list and [Settings](./settings.mdx) would produce is **renamed** to match. This is how:
+
+- Subcategory numbers stay in order when you add or remove subcategories.
+- Changing the header style or casing updates your existing separators.
+- Separators you made by hand pick up the plugin's header style.
+
+Renaming a separator doesn't move it, or the mods under it.
+
+:::warning[All Profiles]
+All profiles in an instance share the same `mods` folder, so renaming a separator renames it in **every** profile, not just the current one.
+:::
+
+## Why Subcategories Are Numbered
+
+MO2 needs every separator to have a unique name. The numbers let subcategories in different categories share a name, such as `100. Combat` under Gameplay and `124. Combat` under Animation. Subcategories are numbered across the whole list, from top to bottom.
+
+## Nothing Is Deleted
+
+Generating never deletes a separator. That means:
+
+- Separators you remove from your list stay in MO2. Remove them in MO2 if you don't want them.
+- Separators the plugin doesn't recognize, or that aren't in your list, are left alone.
+
+## Name Conflicts
+
+If a separator would need a name that another mod or separator is already using, it's left as it is, and listed in the confirmation as one that **can't be used because another mod already has the name**. This can happen when:
+
+- A separator you made by hand already has that exact name, under a different category.
+- Duplicates were left over from an earlier generate.
+
+Rename or remove the separator that's in the way in MO2, then generate again.
+
+## After Generating
+
+A message shows how many separators were created and renamed. If any failed, they're listed, and the reason is in [MO2's log](../troubleshooting/index.mdx#log-files).

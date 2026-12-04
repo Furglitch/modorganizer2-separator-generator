@@ -1,0 +1,50 @@
+---
+title: Installation
+sidebar_position: 2
+---
+
+Make sure you've covered the [Requirements] page first.
+
+## 1. Download the Plugin
+
+Grab the latest `modorganizer2-separator-plugin-<version>.zip` from the [GitHub Releases page](https://github.com/Furglitch/modorganizer2-separator-generator/releases/latest), or from [Nexus Mods](https://www.nexusmods.com/site/mods/1131).
+
+:::danger[Beware of Malware!]
+GitHub and Nexus Mods pages authored by Furglitch are the **only** reliable sources for downloading the plugin.
+If you have downloaded it anywhere else, *delete it immediately*.
+:::
+
+## 2. Extract It Into MO2's Plugins Folder
+
+Open the folder MO2 is installed in, and find the `plugins` folder inside it. Extract the zip there, so you end up with:
+
+```
+Mod Organizer 2/
+└── plugins/
+    └── modorganizer2-separator-plugin/
+        ├── __init__.py
+        ├── ...
+        └── examples/
+```
+
+:::warning
+The plugin's files must be inside their own folder in `plugins`. If `__init__.py` ends up directly in `plugins`, or one folder too deep (`plugins/modorganizer2-separator-plugin/modorganizer2-separator-plugin/`), MO2 won't load it.
+:::
+
+## 3. Restart Mod Organizer 2
+
+MO2 only loads plugins on startup. Close it fully and open it again.
+
+If the plugin doesn't appear afterwards, open MO2's settings with the wrench (🛠️) icon, go to the **Plugins** tab, select **Separator Generator**, and make sure **Enabled** is ticked.
+
+## 4. Open the Plugin
+
+Open the Tools menu (the puzzle piece icon in MO2's toolbar), and choose **Separator Generator**.
+
+---
+
+Continue to [Your First List].
+
+
+[Requirements]: ./1-requirements.mdx
+[Your First List]: ./3-first-list.mdx

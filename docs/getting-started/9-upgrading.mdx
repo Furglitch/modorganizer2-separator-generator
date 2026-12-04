@@ -1,0 +1,45 @@
+---
+title: Upgrading from Version 1
+sidebar_position: 9
+---
+
+Version 2 replaces the standalone MO2SG program with a Mod Organizer 2 plugin. This page covers what changed, and how to carry over your lists.
+
+## What Changed
+
+| | Version 1 | Version 2 |
+|:--|:--|:--|
+| **Runs as** | A separate program (`.exe`, or Python on Linux) | A plugin, from MO2's Tools menu |
+| **Generating** | Writes `mods` and `profiles` folders for you to copy into your instance | Adds separators directly to the current profile |
+| **Existing mod order** | Replaced by the generated `modlist.txt` | Kept. New separators are inserted around your mods |
+| **Existing separators** | Had to be deleted by hand first | Matched and renamed to fit, never deleted |
+| **Settings** | Stored in its own settings file | Stored in MO2's plugin settings |
+| **Logs** | Its own log folder | MO2's log |
+| **Themes** | Its own color themes | Follows MO2's theme |
+
+## Carrying Over Your Lists
+
+Lists saved by version 1 open directly with **File → Open...**. Nothing needs converting.
+
+:::warning
+Saving a list writes the new version 2 format, which version 1 can't open. If you still use version 1, save to a new file instead of overwriting the old one.
+:::
+
+## Instances Set Up With Version 1
+
+If you already generated separators with version 1, you don't need to remove them:
+
+1. Open the plugin, and choose **File → Import from Mod List** to read your existing separators into the editor.
+2. Make any changes you like, and generate. Existing separators are recognized and kept, so you won't get duplicates.
+
+See [Importing Separators] for what import can and can't read.
+
+## Removing Version 1
+
+Version 1 doesn't need uninstalling. Delete the program, and optionally its settings and logs:
+
+- **Windows:** `%APPDATA%/Furglitch/MO2SG`
+- **Linux:** `$HOME/.config/furglitch/MO2SG`
+
+
+[Importing Separators]: ../guide/importing.mdx

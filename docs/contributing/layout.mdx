@@ -1,0 +1,31 @@
+---
+title: Project Layout
+sidebar_position: 2
+---
+
+```
+modorganizer2-separator-generator/
+├── src/                       # The plugin, packaged as modorganizer2-separator-plugin/
+│   ├── __init__.py            # Entry point: createPlugin()
+│   ├── __meta__.py            # The plugin class, version, links and MO2 settings
+│   ├── editor.py              # The main window
+│   ├── settings.py            # The Settings window
+│   ├── generate.py            # Reading, creating, renaming and placing separators in MO2
+│   ├── var.py                 # The list, names, gradient, settings and list files
+│   ├── debug.py               # Logging to MO2's log
+│   └── examples/              # Example lists, shown in the Examples menu
+├── docs/                      # This documentation
+├── plugindefinition.json      # Plugin metadata and download links for MO2 plugin managers
+└── pyproject.toml             # Development dependencies
+```
+
+## How Generating Works
+
+Generating is split into steps in `generate.py`, so nothing changes until the user confirms:
+
+1. **`planSeparators`** compares `var.getSeparators()` with the profile's existing separators, read by `readExisting`. It returns what to rename, what to create (each with the existing separator to place it above), and which names are taken.
+2. **`renameSeparators`** applies renames in an order that never needs a name still in use, going through a temporary name when separators swap names, or when only the capitalization changes.
+3. **`createSeparators`** creates the new folders, writing each category's color to its `meta.ini`.
+4. After MO2 refreshes, **`orderSeparators`** moves each new separator into place.
+
+Matching uses the same name parsing as importing (`var.parseCategory` and `var.SUBCATEGORY_PATTERN`), so anything that can be imported is also recognized when generating.

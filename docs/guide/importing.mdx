@@ -1,0 +1,45 @@
+---
+title: Importing Separators
+sidebar_position: 3
+---
+
+**File → Import from Mod List** reads the separators in your current profile into the list, so you can edit them and generate again. It works with separators made by this plugin, by version 1, by hand, or by other tools.
+
+Importing replaces your current list. If it has unsaved changes, you'll be asked first.
+
+## How Separators Are Read
+
+Separators are read from top to bottom, in mod list order:
+
+| Separator | Read as |
+|:--|:--|
+| A name starting with a number, a period and a space, like `12. Bug Fixes` | A subcategory of the nearest category above it. The number is dropped, since it's recalculated when you generate. |
+| Anything else | A category. |
+
+For categories:
+
+- A plugin header around the name is removed: `-------- [ Utilities ] ---...` becomes `Utilities`.
+- Other decoration at the start and end is removed, so `== Graphics ==` or `--- Graphics ---` becomes `Graphics`. The characters removed are spaces and `- = ~ + [ ] ( ) _`.
+
+Mods that aren't separators are ignored.
+
+## Colors
+
+The gradient's start color is taken from the first category with a color, and the end color from the last. Categories in between follow the gradient in the editor, but their colors in MO2 aren't changed by generating.
+
+## What Gets Skipped
+
+Some separators can't be imported. They're listed in a message after importing:
+
+- A subcategory with no category above it.
+- A subcategory listed twice under the same category.
+- A name that breaks the [name rules](./building.mdx#name-rules).
+
+If a category appears twice, it's imported once, in its first position. Subcategories under the second copy are added to the first.
+
+## After Importing
+
+- **Separators that weren't numbered** are all read as categories. Right-click any that should be subcategories and choose **Convert to Subcategory**. See [Converting](./building.mdx#converting-between-categories-and-subcategories).
+- **Casing can't be detected.** Names are imported as they appear in MO2. If your [Settings](./settings.mdx) use a casing other than **Unchanged**, generating will rename separators to match it.
+- **Generating right after importing** renames any separators whose header or numbering doesn't match your settings, and creates nothing new. Check **Show Details...** in the confirmation to see exactly what will change.
+- The imported list counts as saved, since it matches your profile. Use **File → Save...** if you want a copy.

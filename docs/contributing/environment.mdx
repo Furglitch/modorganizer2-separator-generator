@@ -1,0 +1,60 @@
+---
+title: Development Environment
+sidebar_position: 1
+---
+
+## Prerequisites
+
+- Python 3.12 (the version bundled with MO2 2.5.2)
+- [`uv`](https://docs.astral.sh/uv/getting-started/installation/)
+- Mod Organizer 2, for testing
+
+## Setup
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/Furglitch/modorganizer2-separator-generator
+   cd modorganizer2-separator-generator
+   ```
+2. Install the development dependencies:
+   ```bash
+   uv sync
+   ```
+   This installs `mobase-stubs` and `PyQt6`, for editor completion and type checking.
+3. Install pre-commit hooks:
+   ```bash
+   uvx pre-commit install
+   ```
+
+:::note
+`mobase-stubs` only contains type information. `import mobase` doesn't work outside MO2, so the plugin can't be run on its own. Test changes in MO2.
+:::
+
+## Testing in MO2
+
+The plugin lives in `src/`, which becomes the `modorganizer2-separator-plugin` folder in MO2's `plugins` folder. Either copy it there, or link it so changes apply without copying:
+
+```bash
+# Linux
+ln -s "$PWD/src" "/path/to/MO2/plugins/modorganizer2-separator-plugin"
+```
+
+```powershell
+# Windows (PowerShell, as administrator)
+New-Item -ItemType SymbolicLink -Path "C:\path\to\MO2\plugins\modorganizer2-separator-plugin" -Target "$PWD\src"
+```
+
+Restart MO2 after each change, since plugins only load on startup.
+
+:::warning
+Generating changes your mod list. Test with a separate instance or profile, rather than one you play on.
+:::
+
+## Linting
+
+The pre-commit hooks run Ruff on every commit. To run it yourself, use the pinned version:
+
+```bash
+uvx ruff@0.14.6 check src
+uvx ruff@0.14.6 format src
+```

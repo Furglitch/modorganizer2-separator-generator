@@ -1,0 +1,83 @@
+---
+title: Troubleshooting
+sidebar_position: 8
+---
+
+| Symptom | Section |
+|:--|:--|
+| The plugin isn't in the Tools menu | [Plugin Doesn't Appear](#plugin-doesnt-appear) |
+| Generating made duplicate separators | [Duplicate Separators](#duplicate-separators) |
+| Some separators "can't be used" | [Name Conflicts](#name-conflicts) |
+| New separators are in the wrong place | [Separators in the Wrong Place](#separators-in-the-wrong-place) |
+| A list file won't open | [List Won't Open](#list-wont-open) |
+| "Failed to access Mod Organizer" | [Failed to Access Mod Organizer](#failed-to-access-mod-organizer) |
+
+## Plugin Doesn't Appear
+
+1. Check the folder layout. The plugin's files must be in their own folder, directly inside `plugins`: `plugins/modorganizer2-separator-plugin/__init__.py`. See [Installation](../getting-started/2-installation.mdx#2-extract-it-into-mo2s-plugins-folder).
+2. Restart MO2 fully. Plugins only load on startup.
+3. In MO2's settings (🛠️), open the **Plugins** tab and check that **Separator Generator** is listed and enabled.
+4. Check your MO2 version is 2.5.2 or newer.
+
+If it's still missing, MO2's log will usually say why a plugin failed to load. See [Log Files](#log-files).
+
+## Duplicate Separators
+
+The plugin matches existing separators by name, so generating the same list again shouldn't make duplicates. If you have them:
+
+- **They were already there.** Duplicates made before, such as by copying version 1's files into an instance more than once, are left alone. Remove the extra copies in MO2. Generating won't make new ones.
+- **The names differ.** A separator is only matched if its name, without header, numbering or capitalization, is the same as in your list. `Bug Fix` and `Bug Fixes` are different separators.
+- **A subcategory is under a different category.** Subcategories are matched under their category. If one sits under a different category in MO2 than in your list, it isn't matched, and a new one is made.
+
+Since generating [never deletes anything](../guide/generating.mdx#nothing-is-deleted), remove duplicates in MO2 by hand.
+
+## Name Conflicts
+
+If the confirmation says some separators **can't be used because another mod already has the name**, something in your instance is already using that name. Rename or remove it in MO2, then generate again. See [Name Conflicts](../guide/generating.mdx#name-conflicts).
+
+:::note
+Names are shared by every profile in the instance, since they're folders in the `mods` folder. The separator in the way may be in a different profile.
+:::
+
+## Separators in the Wrong Place
+
+New separators go directly above the next separator in your list that already exists in your profile. If your separators in MO2 are in a different order than in your list, new ones follow the order in MO2. See [Where New Separators Go](../guide/generating.mdx#where-new-separators-go).
+
+Move them in MO2 by dragging, or [import](../guide/importing.mdx) your separators first so your list matches your profile.
+
+## List Won't Open
+
+The message says which part of the file is the problem:
+
+| Message | Fix |
+|:--|:--|
+| **Invalid name** | A name is empty, contains one of `< > : " / \ \| ? *`, or ends with a period. |
+| **listed more than once** | Two categories, or two subcategories in the same category, have the same name. |
+| **Invalid gradient color** | Colors must be `#` followed by six hex digits, like `#2b3c43`. |
+| **Not a separator list** | The file isn't a separator list, or its `categories` are missing. |
+| **needs a newer version of the plugin** | The file was saved by a newer version. Update the plugin. |
+
+See [File Format](../guide/files.mdx#file-format) for what a list file should look like.
+
+## Failed to Access Mod Organizer
+
+The plugin couldn't reach MO2 to read or change your mod list. Restart MO2. If it keeps happening, report it with your log.
+
+## Reporting Issues
+
+If your issue isn't covered here:
+
+1. Check [GitHub Issues](https://github.com/Furglitch/modorganizer2-separator-generator/issues) to see if it's already reported.
+2. If not, open a new issue with as much detail as possible. Include your log file, and the list you were using if you can.
+
+:::note
+See **Log Files** below, as you will need to include your log for reference.
+:::
+
+## Log Files
+
+The plugin writes to MO2's log, with each line starting with `[SepGen]`. You'll find the log in the `logs` folder of your MO2 instance, as `mo_interface.log`.
+
+:::tip
+MO2 starts a new log each time it opens. Copy it before restarting MO2, or the details of the problem may be gone.
+:::
